@@ -1,6 +1,6 @@
 <html>
 <head>
-<title> POOP </title>
+<title>  </title>
 </head>
 
 <!DOCTYPE html>
@@ -13,7 +13,7 @@
 
 
 <body style="background-color:lavender">
-<p style="color:lightyellow;text-align:center"> Myles Blest </p>
+<p style="color:lightyellow;text-align:center"> Ella Ladenburg </p>
 
 <p> </p>
 <p> </p>

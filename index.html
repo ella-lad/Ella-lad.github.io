@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
+  <!-- Automatic browser fallback for .HEIC photos -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+
   <style>
     /* =========================================
        COLOR THEMES (Sunlit Studio & Candlelight)
@@ -22,9 +25,9 @@
       --frame-mat: #FFFDF8;
       --text: #2F261F;
       --muted: #766658;
-      --accent: #B85D3B;        /* Terracotta */
+      --accent: #B85D3B;
       --accent-soft: #E8D5C4;
-      --sage: #6A7D65;          /* Muted Sage */
+      --sage: #6A7D65;
       --border: #E2D5C3;
       --shadow: 0 10px 28px rgba(64, 46, 30, 0.08);
       --shadow-hover: 0 16px 36px rgba(64, 46, 30, 0.14);
@@ -71,7 +74,6 @@
       overflow-x: hidden;
     }
 
-    /* Ambient warm light glow */
     body::before {
       content: "";
       position: fixed;
@@ -82,7 +84,6 @@
       z-index: -2;
     }
 
-    /* Subtle paper grain overlay */
     body::after {
       content: "";
       position: fixed;
@@ -285,7 +286,6 @@
       column-gap: 1.75rem;
     }
 
-    /* Matted Picture-Frame Card */
     .art-card {
       break-inside: avoid;
       margin-bottom: 1.75rem;
@@ -306,6 +306,7 @@
 
     .art-frame {
       width: 100%;
+      min-height: 180px;
       border-radius: 5px;
       overflow: hidden;
       background: var(--surface);
@@ -313,16 +314,21 @@
       display: block;
     }
 
-    .art-frame img,
-    .art-frame svg {
+    .art-frame img {
       width: 100%;
       height: auto;
       display: block;
       transition: transform 0.45s ease;
     }
 
-    .art-card:hover .art-frame img,
-    .art-card:hover .art-frame svg {
+    /* Cleanly trims the iPhone status/home bars on the henna screenshot */
+    .art-frame img.crop-screenshot {
+      aspect-ratio: 9 / 15.2;
+      object-fit: cover;
+      object-position: center 46%;
+    }
+
+    .art-card:hover .art-frame img {
       transform: scale(1.025);
     }
 
@@ -426,7 +432,6 @@
       color: var(--text);
     }
 
-    /* Guestbook / Say Hello Form */
     .note-form {
       display: flex;
       flex-direction: column;
@@ -504,7 +509,6 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    /* Wall View hides sidebar so art takes center stage */
     .lightbox-shell.wall-view {
       grid-template-columns: 1fr;
       width: min(920px, 94vw);
@@ -537,8 +541,7 @@
       justify-content: center;
     }
 
-    .lightbox-artwork img,
-    .lightbox-artwork svg {
+    .lightbox-artwork img {
       max-width: 100%;
       max-height: 72vh;
       width: auto;
@@ -717,9 +720,9 @@
     <!-- ================= HERO ================= -->
     <section class="hero">
       <span class="eyebrow">Personal Art Archive</span>
-      <h1>Quiet studies, warm light, and <em>things made by hand.</em></h1>
+      <h1>Sketchbooks, bold ink, and <em>things made by hand.</em></h1>
       <p>
-        A cozy corner of the internet to gather my paintings, sketches, and digital experiments—just to share and enjoy, with nothing for sale.
+        A cozy corner of the internet to gather my drawings, murals, henna designs, and studio experiments—just to share and enjoy, with nothing for sale.
       </p>
     </section>
 
@@ -728,12 +731,12 @@
       <div class="gallery-controls">
         <div class="filter-group" id="filterButtons">
           <button class="filter-btn active" data-filter="All">All</button>
-          <button class="filter-btn" data-filter="Paintings">Paintings</button>
-          <button class="filter-btn" data-filter="Digital">Digital</button>
           <button class="filter-btn" data-filter="Drawings">Drawings</button>
+          <button class="filter-btn" data-filter="Paintings">Paintings</button>
+          <button class="filter-btn" data-filter="Body Art">Body Art</button>
           <button class="filter-btn" data-filter="Mixed Media">Mixed Media</button>
         </div>
-        <span class="piece-count" id="pieceCount">8 pieces</span>
+        <span class="piece-count" id="pieceCount">9 pieces</span>
       </div>
 
       <div class="gallery-grid" id="galleryGrid"></div>
@@ -747,22 +750,22 @@
           <h2>A sketchbook brought to the web.</h2>
           <!-- EDIT: Replace this bio with your own story -->
           <p>
-            Hi! I make art to slow down, pay attention to light and color, and explore ideas that catch my eye. Most pieces start as loose pencil sketches or quick color studies before turning into finished paintings or digital illustrations.
+            Hi! I love working across whatever surface is in front of me—from detailed graphite and ink portraits in a sketchbook to painted murals, graduation caps, henna, and spontaneous whiteboard sketches.
           </p>
           <p>
-            This site is purely a personal gallery and creative archive—built as a calm space to document what I am working on over time.
+            This site is purely a personal gallery and creative archive—built as a warm space to collect and share pieces over time.
           </p>
         </div>
 
         <div class="studio-card">
           <h3>Mediums Explored</h3>
           <div class="pill-list">
-            <span class="pill">Gouache &amp; Watercolor</span>
-            <span class="pill">Digital Illustration</span>
-            <span class="pill">Graphite &amp; Ink</span>
-            <span class="pill">Color Studies</span>
-            <span class="pill">Oil Pastel</span>
-            <span class="pill">Paper Collage</span>
+            <span class="pill">Graphite &amp; Charcoal</span>
+            <span class="pill">Pen &amp; Ink</span>
+            <span class="pill">Acrylic &amp; Mural Paint</span>
+            <span class="pill">Henna &amp; Body Art</span>
+            <span class="pill">Dry-Erase Sketching</span>
+            <span class="pill">Mixed Media</span>
           </div>
         </div>
       </div>
@@ -787,7 +790,7 @@
             </div>
             <div>
               <label for="visitorNote">Your Note</label>
-              <textarea id="visitorNote" rows="3" placeholder="Loved the warm colors in the autumn hills study..." required></textarea>
+              <textarea id="visitorNote" rows="3" placeholder="Loved the detail on the grizzly bear and Doberman drawings..." required></textarea>
             </div>
             <button type="submit" class="btn btn-accent" style="align-self: flex-start;">Leave a Note</button>
             <p class="form-status" id="formStatus" role="status"></p>
@@ -839,7 +842,7 @@
       </div>
 
       <p class="art-sub" style="margin-bottom: 1rem;">
-        Test how your own images look in the gallery right now. (To make them permanent on GitHub, add your files to an <code>images/</code> folder and update the list in the code.)
+        Test how another image looks in the gallery right now before uploading it to GitHub.
       </p>
 
       <div class="dropzone" id="dropzone">
@@ -850,12 +853,12 @@
       <form class="upload-fields" id="uploadForm">
         <input type="text" id="artTitleInput" placeholder="Artwork Title" required />
         <select id="artCategoryInput">
-          <option value="Paintings">Paintings</option>
-          <option value="Digital">Digital</option>
           <option value="Drawings">Drawings</option>
+          <option value="Paintings">Paintings</option>
+          <option value="Body Art">Body Art</option>
           <option value="Mixed Media">Mixed Media</option>
         </select>
-        <input type="text" id="artMediumInput" placeholder="Medium (e.g., Gouache on paper, Procreate)" />
+        <input type="text" id="artMediumInput" placeholder="Medium (e.g., Graphite, Acrylic, Ink)" />
         <textarea id="artDescInput" rows="2" placeholder="Short note about this piece..."></textarea>
         <button type="submit" class="btn btn-accent">Add to Gallery</button>
       </form>
@@ -864,191 +867,168 @@
 
   <script>
     /* ============================================================
-       ARTWORK DATA
-       ------------------------------------------------------------
-       HOW TO ADD YOUR OWN PERMANENT ART ON GITHUB:
-       1. Create a folder called "images" next to this index.html file.
-       2. Put your artwork files in it (example: images/painting1.jpg).
-       3. Replace or add an entry below using:
-            imageUrl: "images/painting1.jpg"
-       When imageUrl is provided, it displays your real image instead
-       of the built-in placeholder SVG!
+       YOUR ARTWORK LIST
+       Upload these exact files into the same folder as index.html.
+       (If you convert the .HEIC files to .jpg with the same name,
+       the gallery will automatically load the .jpg files!)
     ============================================================ */
     const artworks = [
       {
         id: 1,
-        title: "Morning Chamomile",
-        category: "Paintings",
-        medium: "Gouache on cold-press paper",
+        title: "Anatomical Heart Study",
+        category: "Drawings",
+        medium: "Graphite pencil in sketchbook",
         year: "2026",
-        description: "A quick sunlit still life painted while waiting for tea to cool on a Sunday morning.",
-        imageUrl: "", // Example: "images/morning-chamomile.jpg"
-        svg: `<svg viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="480" fill="#EFE2CE"/>
-          <polygon points="0,0 260,0 130,480 0,480" fill="#F8EEDB" opacity="0.7"/>
-          <rect y="330" width="400" height="150" fill="#C9A882"/>
-          <ellipse cx="205" cy="365" rx="95" ry="20" fill="#A37F5C" opacity="0.45"/>
-          <path d="M125 245 Q125 355 205 355 Q285 355 285 245 Z" fill="#C46A47"/>
-          <ellipse cx="205" cy="245" rx="80" ry="18" fill="#8E472D"/>
-          <ellipse cx="205" cy="247" rx="68" ry="12" fill="#D8A24A"/>
-          <path d="M282 268 C322 268 322 325 275 325" fill="none" stroke="#C46A47" stroke-width="14" stroke-linecap="round"/>
-          <path d="M175 210 Q162 175 182 145 M210 205 Q225 168 205 130 M240 212 Q255 180 238 152" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
-        </svg>`
+        description: "Shaded anatomical cross-section of the human heart with hand-labeled chambers and vessels.",
+        imageUrl: "5E5165BC-202E-42FE-9B35-A73CE1DD57DA.HEIC"
       },
       {
         id: 2,
-        title: "Golden Hills at Dusk",
-        category: "Paintings",
-        medium: "Acrylic on wood panel",
+        title: "Sun & Moon Henna",
+        category: "Body Art",
+        medium: "Natural henna on skin",
         year: "2026",
-        description: "Warm ochre fields fading into sage ridges right before the sun dips below the horizon.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 460 340" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#E8B88A"/>
-              <stop offset="100%" stop-color="#F6E1C3"/>
-            </linearGradient>
-          </defs>
-          <rect width="460" height="340" fill="url(#sky1)"/>
-          <circle cx="330" cy="115" r="42" fill="#FFF2D6"/>
-          <path d="M0 205 Q120 150 240 195 T460 175 L460 340 L0 340 Z" fill="#8C997B"/>
-          <path d="M0 240 Q150 185 310 245 T460 225 L460 340 L0 340 Z" fill="#C48752"/>
-          <path d="M0 280 Q180 245 460 295 L460 340 L0 340 Z" fill="#7B4B33"/>
-        </svg>`
+        description: "Freehand celestial sun-and-moon hand design accented with floral wristwork and delicate finger motifs.",
+        imageUrl: "100AD73D-3C48-4917-BF51-305BA2FF1F25.PNG",
+        cropScreenshot: true
       },
       {
         id: 3,
-        title: "Rainy Sill & Pothos",
-        category: "Digital",
-        medium: "Digital Illustration",
-        year: "2025",
-        description: "Soft afternoon rain outside the apartment window with trailing houseplants keeping the room cozy.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="500" fill="#5D6E6B"/>
-          <rect x="34" y="34" width="332" height="360" fill="#7B8E8A" stroke="#F4EDE2" stroke-width="16"/>
-          <line x1="200" y1="34" x2="200" y2="394" stroke="#F4EDE2" stroke-width="10"/>
-          <line x1="34" y1="214" x2="366" y2="214" stroke="#F4EDE2" stroke-width="10"/>
-          <g stroke="#DCE5E2" stroke-width="2.5" opacity="0.6" stroke-linecap="round">
-            <line x1="85" y1="70" x2="72" y2="110"/><line x1="140" y1="120" x2="128" y2="165"/>
-            <line x1="265" y1="85" x2="252" y2="130"/><line x1="310" y1="150" x2="298" y2="190"/>
-            <line x1="115" y1="250" x2="104" y2="292"/><line x1="280" y1="260" x2="268" y2="305"/>
-          </g>
-          <rect y="390" width="400" height="110" fill="#D5B996"/>
-          <polygon points="150,390 250,390 236,320 164,320" fill="#B85D3B"/>
-          <ellipse cx="170" cy="300" rx="28" ry="16" transform="rotate(-25 170 300)" fill="#4D6B4F"/>
-          <ellipse cx="228" cy="296" rx="30" ry="16" transform="rotate(20 228 296)" fill="#638563"/>
-          <ellipse cx="200" cy="276" rx="22" ry="30" fill="#739871"/>
-        </svg>`
+        title: "MF DOOM Mask",
+        category: "Drawings",
+        medium: "Graphite & charcoal in sketchbook",
+        year: "2026",
+        description: "High-contrast metallic shading study of the iconic mask.",
+        imageUrl: "F0763DD1-944A-4D5E-AB3F-01A746D55470.HEIC"
       },
       {
         id: 4,
-        title: "Pressed Fern Study",
+        title: "Doberman Portrait",
         category: "Drawings",
-        medium: "Sepia fineliner on toned paper",
+        medium: "Pen and ink on paper",
         year: "2026",
-        description: "A slow ink study focusing on contour lines and delicate leaf symmetry.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="460" fill="#F2E7D5"/>
-          <rect x="24" y="24" width="352" height="412" fill="none" stroke="#C8B69E" stroke-width="1.5"/>
-          <path d="M200 405 Q195 240 212 75" fill="none" stroke="#4F3D2F" stroke-width="3.5" stroke-linecap="round"/>
-          <g fill="#6B7F66" opacity="0.9">
-            <ellipse cx="165" cy="340" rx="38" ry="11" transform="rotate(-22 165 340)"/>
-            <ellipse cx="235" cy="330" rx="38" ry="11" transform="rotate(20 235 330)"/>
-            <ellipse cx="162" cy="285" rx="42" ry="11" transform="rotate(-24 162 285)"/>
-            <ellipse cx="238" cy="275" rx="42" ry="11" transform="rotate(22 238 275)"/>
-            <ellipse cx="168" cy="230" rx="36" ry="10" transform="rotate(-26 168 230)"/>
-            <ellipse cx="235" cy="220" rx="36" ry="10" transform="rotate(24 235 220)"/>
-            <ellipse cx="176" cy="175" rx="30" ry="9" transform="rotate(-28 176 175)"/>
-            <ellipse cx="232" cy="166" rx="30" ry="9" transform="rotate(26 232 166)"/>
-            <ellipse cx="186" cy="126" rx="22" ry="7" transform="rotate(-30 186 126)"/>
-            <ellipse cx="226" cy="120" rx="22" ry="7" transform="rotate(28 226 120)"/>
-          </g>
-        </svg>`
+        description: "Framed black-and-white ink portrait focusing on fur texture, fine hatching, and warm expression.",
+        imageUrl: "IMG_0673.HEIC"
       },
       {
         id: 5,
-        title: "Lantern Cabin",
-        category: "Digital",
-        medium: "Procreate brush study",
-        year: "2025",
-        description: "Warm amber windows glowing against a cool twilight pine forest.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
-          <rect width="460" height="360" fill="#2A343B"/>
-          <circle cx="95" cy="82" r="24" fill="#F4DFB6" opacity="0.9"/>
-          <polygon points="45,270 95,150 145,270" fill="#1E282B"/>
-          <polygon points="325,270 380,135 435,270" fill="#1E282B"/>
-          <rect y="265" width="460" height="95" fill="#1D2426"/>
-          <rect x="160" y="195" width="140" height="82" fill="#5A3F32"/>
-          <polygon points="142,198 230,132 318,198" fill="#3B2922"/>
-          <rect x="184" y="218" width="34" height="32" rx="3" fill="#F4B95F"/>
-          <rect x="242" y="218" width="34" height="32" rx="3" fill="#F4B95F"/>
-          <ellipse cx="230" cy="285" rx="80" ry="14" fill="#F4B95F" opacity="0.22"/>
-        </svg>`
+        title: "Starry Night Grad Cap",
+        category: "Paintings",
+        medium: "Acrylic paint & sunflowers",
+        year: "2026",
+        description: "Hand-painted Starry Night graduation cap framed with bright sunflowers.",
+        imageUrl: "IMG_0986.JPEG"
       },
       {
         id: 6,
-        title: "Terracotta Arches",
+        title: "Whiteboard Betta Fish",
         category: "Mixed Media",
-        medium: "Cut paper collage & pastel",
+        medium: "Dry-erase marker on whiteboard",
         year: "2026",
-        description: "Playing with balance, warm earth pigments, and handmade textured cardstock.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="460" fill="#F6ECDD"/>
-          <path d="M85 410 L85 205 A115 115 0 0 1 315 205 L315 410 Z" fill="#D99B66"/>
-          <path d="M135 410 L135 255 A65 65 0 0 1 265 255 L265 410 Z" fill="#B85D3B"/>
-          <circle cx="290" cy="115" r="46" fill="#6A7D65"/>
-          <line x1="65" y1="355" x2="335" y2="355" stroke="#2F261F" stroke-width="3"/>
-        </svg>`
+        description: "Detailed ink-style betta fish sketched freehand onto a dorm door whiteboard.",
+        imageUrl: "IMG_2607.HEIC"
       },
       {
         id: 7,
-        title: "Reading Corner",
+        title: "Roaring Grizzly",
         category: "Drawings",
-        medium: "Colored pencil & warm ink",
-        year: "2025",
-        description: "Stacked paperbacks, a floor lamp, and a quiet evening corner.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
-          <rect width="420" height="420" fill="#E9DCC8"/>
-          <polygon points="210,120 95,380 325,380" fill="#F9E5B4" opacity="0.55"/>
-          <line x1="210" y1="125" x2="210" y2="355" stroke="#4A3A2E" stroke-width="6"/>
-          <polygon points="168,125 252,125 236,75 184,75" fill="#C9734B"/>
-          <rect x="112" y="325" width="95" height="24" rx="4" fill="#6A7D65"/>
-          <rect x="122" y="301" width="82" height="24" rx="4" fill="#B85D3B"/>
-          <rect x="130" y="279" width="70" height="22" rx="4" fill="#D4A359"/>
-          <rect y="350" width="420" height="70" fill="#C7AE8F"/>
-        </svg>`
+        medium: "Graphite pencil in sketchbook",
+        year: "2026",
+        description: "Expressive wildlife portrait layering fine graphite strokes to build thick fur texture.",
+        imageUrl: "IMG_3278.HEIC"
       },
       {
         id: 8,
-        title: "Misty Pines",
-        category: "Mixed Media",
-        medium: "Watercolor wash & charcoal",
+        title: "Sublime Sun Mural",
+        category: "Paintings",
+        medium: "Exterior paint on asphalt",
         year: "2026",
-        description: "Layered washes capturing early fog drifting through evergreens.",
-        imageUrl: "",
-        svg: `<svg viewBox="0 0 460 350" xmlns="http://www.w3.org/2000/svg">
-          <rect width="460" height="350" fill="#EAE5DA"/>
-          <rect y="140" width="460" height="90" fill="#D5DACF" opacity="0.65"/>
-          <g fill="#7A8C7B" opacity="0.55">
-            <polygon points="50,280 95,115 140,280"/>
-            <polygon points="145,280 198,95 250,280"/>
-            <polygon points="275,280 328,120 380,280"/>
-          </g>
-          <g fill="#455649">
-            <polygon points="85,350 140,175 195,350"/>
-            <polygon points="210,350 272,155 335,350"/>
-            <polygon points="325,350 385,190 445,350"/>
-          </g>
-          <rect y="285" width="460" height="65" fill="#EAE5DA" opacity="0.45"/>
-        </svg>`
+        description: "Bold sun mural painted in warm ochre, terracotta, and sky blue across a parking spot.",
+        imageUrl: "IMG_7164.HEIC"
+      },
+      {
+        id: 9,
+        title: "Celestial Sun & Clouds",
+        category: "Body Art",
+        medium: "Black-and-grey stipple art",
+        year: "2026",
+        description: "Stippled sun rays woven through swirling smoke and clouds.",
+        imageUrl: "IMG_8265.HEIC"
       }
     ];
+
+    /* ============================================================
+       SMART IMAGE LOADER (Handles .jpg, .png, AND .HEIC fallback)
+    ============================================================ */
+    const resolvedImageCache = new Map();
+
+    function applySmartImage(imgEl, originalFilename) {
+      if (resolvedImageCache.has(originalFilename)) {
+        imgEl.src = resolvedImageCache.get(originalFilename);
+        return;
+      }
+
+      if (!/\.heic$/i.test(originalFilename)) {
+        imgEl.src = originalFilename;
+        return;
+      }
+
+      const base = originalFilename.replace(/\.heic$/i, "");
+      const candidates = [
+        `${base}.jpg`,
+        `${base}.JPG`,
+        `${base}.jpeg`,
+        `${base}.JPEG`,
+        originalFilename
+      ];
+
+      let attempt = 0;
+
+      function tryNext() {
+        if (attempt < candidates.length) {
+          imgEl.src = candidates[attempt++];
+        } else {
+          imgEl.onerror = null;
+          convertHeicFallback(imgEl, originalFilename);
+        }
+      }
+
+      imgEl.onload = () => {
+        resolvedImageCache.set(originalFilename, imgEl.src);
+      };
+
+      imgEl.onerror = () => {
+        tryNext();
+      };
+
+      tryNext();
+    }
+
+    async function convertHeicFallback(imgEl, filename) {
+      let waits = 0;
+      while (typeof window.heic2any !== "function" && waits < 20) {
+        await new Promise((r) => setTimeout(r, 150));
+        waits++;
+      }
+      if (typeof window.heic2any !== "function") return;
+
+      try {
+        const response = await fetch(filename);
+        if (!response.ok) return;
+        const blob = await response.blob();
+        const converted = await window.heic2any({
+          blob,
+          toType: "image/jpeg",
+          quality: 0.85
+        });
+        const finalBlob = Array.isArray(converted) ? converted[0] : converted;
+        const objectUrl = URL.createObjectURL(finalBlob);
+        resolvedImageCache.set(filename, objectUrl);
+        imgEl.src = objectUrl;
+      } catch (err) {
+        console.warn("Could not decode HEIC file:", filename, err);
+      }
+    }
 
     /* ============================================================
        STATE & ELEMENTS
@@ -1061,7 +1041,6 @@
     const pieceCount = document.getElementById("pieceCount");
     const filterButtons = document.querySelectorAll(".filter-btn");
 
-    // Lightbox elements
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxShell = document.getElementById("lightboxShell");
     const lightboxArtwork = document.getElementById("lightboxArtwork");
@@ -1070,7 +1049,6 @@
     const lightboxDesc = document.getElementById("lightboxDesc");
     const wallViewBtn = document.getElementById("wallViewBtn");
 
-    // Upload modal elements
     const uploadModal = document.getElementById("uploadModal");
     const dropzone = document.getElementById("dropzone");
     const dropzoneText = document.getElementById("dropzoneText");
@@ -1094,17 +1072,15 @@
         card.className = "art-card";
         card.tabIndex = 0;
 
-        const mediaHtml = art.imageUrl
-          ? `<img src="${art.imageUrl}" alt="${art.title}" loading="lazy" />`
-          : art.svg;
-
         const removeHtml = art.isLocalPreview
           ? `<button class="remove-btn" type="button" data-id="${art.id}">Remove</button>`
           : "";
 
         card.innerHTML = `
           ${removeHtml}
-          <div class="art-frame">${mediaHtml}</div>
+          <div class="art-frame">
+            <img alt="${art.title}" loading="lazy" class="${art.cropScreenshot ? "crop-screenshot" : ""}" />
+          </div>
           <div class="art-meta">
             <div>
               <h3 class="art-title">${art.title}</h3>
@@ -1113,6 +1089,9 @@
             <span class="art-tag">${art.category}</span>
           </div>
         `;
+
+        const imgEl = card.querySelector("img");
+        applySmartImage(imgEl, art.imageUrl);
 
         card.addEventListener("click", (e) => {
           if (e.target.classList.contains("remove-btn")) {
@@ -1176,9 +1155,11 @@
       const art = list[currentLightboxIndex];
       if (!art) return;
 
-      lightboxArtwork.innerHTML = art.imageUrl
-        ? `<img src="${art.imageUrl}" alt="${art.title}" />`
-        : art.svg;
+      lightboxArtwork.innerHTML = "";
+      const imgEl = document.createElement("img");
+      imgEl.alt = art.title;
+      applySmartImage(imgEl, art.imageUrl);
+      lightboxArtwork.appendChild(imgEl);
 
       lightboxTitle.textContent = art.title;
       lightboxDetails.textContent = `${art.medium} • ${art.year} • ${art.category}`;
@@ -1215,3 +1196,90 @@
        THEME TOGGLE (Sunlit Studio / Candlelight)
     ============================================================ */
     const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      const html = document.documentElement;
+      const nextTheme = html.getAttribute("data-theme") === "sunlit" ? "candlelight" : "sunlit";
+      html.setAttribute("data-theme", nextTheme);
+      themeToggle.textContent = nextTheme === "sunlit" ? "🌙 Candlelight" : "☀️ Sunlit Studio";
+    });
+
+    /* ============================================================
+       PREVIEW YOUR ART UPLOADER
+    ============================================================ */
+    document.getElementById("openUploadBtn").addEventListener("click", () => {
+      uploadModal.classList.add("open");
+    });
+
+    function closeUploadModal() {
+      uploadModal.classList.remove("open");
+    }
+
+    document.getElementById("closeUploadBtn").addEventListener("click", closeUploadModal);
+    uploadModal.addEventListener("click", (e) => {
+      if (e.target === uploadModal) closeUploadModal();
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedDataUrl = reader.result;
+        dropzoneText.textContent = `Selected: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!uploadedDataUrl) {
+        dropzoneText.textContent = "Please choose an image file first.";
+        return;
+      }
+
+      artworks.unshift({
+        id: Date.now(),
+        title: document.getElementById("artTitleInput").value.trim(),
+        category: document.getElementById("artCategoryInput").value,
+        medium: document.getElementById("artMediumInput").value.trim() || "Personal piece",
+        year: new Date().getFullYear().toString(),
+        description: document.getElementById("artDescInput").value.trim() || "Added via local preview.",
+        imageUrl: uploadedDataUrl,
+        isLocalPreview: true
+      });
+
+      uploadedDataUrl = "";
+      dropzoneText.textContent = "Drop an image here or click to choose a file";
+      e.target.reset();
+      closeUploadModal();
+      renderGallery();
+    });
+
+    /* ============================================================
+       GUESTBOOK FORM
+    ============================================================ */
+    document.getElementById("guestbookForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("visitorName").value.trim();
+      document.getElementById("formStatus").textContent = `Thanks for stopping by, ${name}! Your note has been received.`;
+      e.target.reset();
+    });
+
+    // Initial render
+    renderGallery();
+  </script>
+</body>
+</html>

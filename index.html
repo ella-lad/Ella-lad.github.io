@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Warm Studio — Art Portfolio</title>
+  <meta name="author" content="Ella Ladenburg" />
+  <title>Ella Ladenburg | Art Portfolio</title>
 
   <!-- Preconnect for faster font & HEIC decoder loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -384,7 +385,7 @@
     }
 
     /* =========================================
-       ABOUT & CONNECT SECTIONS
+       ABOUT & CONTACT SECTIONS
     ========================================= */
     .section {
       padding: 4.5rem 0;
@@ -437,6 +438,40 @@
       color: var(--text);
     }
 
+    .email-box {
+      margin-top: 1.4rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      box-shadow: var(--shadow);
+    }
+
+    .email-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .email-link {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .email-link:hover {
+      text-decoration: underline;
+    }
+
     .note-form {
       display: flex;
       flex-direction: column;
@@ -480,6 +515,14 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--accent);
+    }
+
+    footer a:hover {
+      text-decoration: underline;
     }
 
     /* =========================================
@@ -647,13 +690,12 @@
   <!-- ================= HEADER ================= -->
   <header>
     <div class="container nav-bar">
-      <!-- EDIT: Put your name or studio name here -->
-      <a href="#top" class="brand">Warm <span>Studio</span></a>
+      <a href="#top" class="brand">Ella <span>Ladenburg</span></a>
 
       <nav class="nav-links" aria-label="Primary">
         <a href="#gallery">Gallery</a>
         <a href="#about">About</a>
-        <a href="#connect">Say Hello</a>
+        <a href="#contact">Contact</a>
       </nav>
 
       <div class="nav-actions">
@@ -668,10 +710,10 @@
 
     <!-- ================= HERO ================= -->
     <section class="hero">
-      <span class="eyebrow">Personal Art Archive</span>
+      <span class="eyebrow">Art by Ella Ladenburg</span>
       <h1>Sketchbooks, bold ink, and <em>things made by hand.</em></h1>
       <p>
-        Just a cozy spot to keep my drawings, paintings, henna, and random art projects in one place—nothing for sale, just sharing what I make.
+        Just a cozy spot to keep my drawings, paintings, henna, and random art projects in one place. I also do commissioned art if you want a custom piece made for you.
       </p>
     </section>
 
@@ -695,14 +737,13 @@
     <section id="about" class="section">
       <div class="two-col">
         <div>
-          <span class="eyebrow">About</span>
-          <h2>A sketchbook brought to the web.</h2>
-          <!-- EDIT: Replace this bio with your own story -->
+          <span class="eyebrow">About the Artist</span>
+          <h2>Hi, I'm Ella Ladenburg.</h2>
           <p>
-            I like making art on pretty much anything—sketchbooks, canvas, whiteboards, skin, even asphalt. Most of these started just for fun, for a class, or as gifts.
+            I like making art on pretty much anything, including sketchbooks, canvas, whiteboards, skin, and even asphalt. Most of these pieces started just for fun, for a class, or as gifts.
           </p>
           <p>
-            This site is just a simple, cozy place to keep my favorite pieces together as I make more.
+            This site is a simple, cozy place to keep my favorite pieces together as I keep making more. If you like my style, I am also available for commissioned pieces.
           </p>
         </div>
 
@@ -720,28 +761,37 @@
       </div>
     </section>
 
-    <!-- ================= CONNECT ================= -->
-    <section id="connect" class="section">
+    <!-- ================= CONTACT & COMMISSIONS ================= -->
+    <section id="contact" class="section">
       <div class="two-col">
         <div>
-          <span class="eyebrow">Guestbook</span>
-          <h2>Say hello.</h2>
+          <span class="eyebrow">Contact &amp; Commissions</span>
+          <h2>Want a custom piece?</h2>
           <p>
-            Have a favorite piece or just stopping by? Leave a quick note below.
+            I do commissioned art! Whether you are looking for a detailed pencil portrait, an ink drawing, a painted grad cap, or another custom project, feel free to reach out and we can talk through your idea.
           </p>
+
+          <div class="email-box">
+            <div>
+              <span class="email-label">Email</span>
+              <a href="mailto:gabriellaladenburg@gmail.com" class="email-link">gabriellaladenburg@gmail.com</a>
+            </div>
+            <button type="button" class="btn btn-outline" id="copyEmailBtn">Copy Email</button>
+          </div>
         </div>
 
         <div class="studio-card">
-          <form class="note-form" id="guestbookForm">
+          <h3>Send a Message</h3>
+          <form class="note-form" id="contactForm">
             <div>
               <label for="visitorName">Your Name</label>
               <input type="text" id="visitorName" placeholder="Alex" required />
             </div>
             <div>
-              <label for="visitorNote">Your Note</label>
-              <textarea id="visitorNote" rows="3" placeholder="Loved the grizzly bear drawing..." required></textarea>
+              <label for="visitorNote">Tell me about your idea</label>
+              <textarea id="visitorNote" rows="3" placeholder="Hi Ella! I would love to ask about a custom drawing..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-accent" style="align-self: flex-start;">Leave a Note</button>
+            <button type="submit" class="btn btn-accent" style="align-self: flex-start;">Email Ella</button>
             <p class="form-status" id="formStatus" role="status"></p>
           </form>
         </div>
@@ -752,8 +802,11 @@
 
   <footer>
     <div class="container">
-      <!-- EDIT: Put your name here -->
-      <p>Made with care &bull; Personal Art Showcase &bull; 2026</p>
+      <p>
+        Artwork and site by Ella Ladenburg &bull;
+        <a href="mailto:gabriellaladenburg@gmail.com">gabriellaladenburg@gmail.com</a> &bull;
+        2026
+      </p>
     </div>
   </footer>
 
@@ -784,7 +837,7 @@
 
   <script>
     /* ============================================================
-       YOUR ARTWORK LIST (10 PIECES)
+       ARTWORK BY ELLA LADENBURG (10 PIECES)
     ============================================================ */
     const artworks = [
       {
@@ -882,10 +935,9 @@
 
     /* ============================================================
        FAST PARALLEL IMAGE LOADER & CACHE
-       - Starts loading every image immediately in parallel.
-       - Uses fast parallel HEAD checks (1 round-trip) instead of
-         slow one-by-one retries.
-       - Caches resolved URLs so filters & lightbox open instantly.
+       Starts loading every image immediately in parallel, uses
+       parallel HEAD checks, and caches resolved URLs for instant
+       filtering and lightbox viewing.
     ============================================================ */
     const imagePromiseCache = new Map();
 
@@ -958,7 +1010,7 @@
           return filename;
         }
 
-        // Fast path for HEIC: prefer any converted .jpg/.webp first (1 parallel check)
+        // Fast path for HEIC: prefer any converted .jpg/.webp first
         const fastWebFormats = [
           `${base}.jpg`,
           `${base}.JPG`,
@@ -1191,12 +1243,30 @@
     });
 
     /* ============================================================
-       GUESTBOOK FORM
+       CONTACT & COPY EMAIL
     ============================================================ */
-    document.getElementById("guestbookForm").addEventListener("submit", (e) => {
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("gabriellaladenburg@gmail.com");
+        copyEmailBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyEmailBtn.textContent = "Copy Email";
+        }, 2000);
+      } catch {
+        copyEmailBtn.textContent = "gabriellaladenburg@gmail.com";
+      }
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("visitorName").value.trim();
-      document.getElementById("formStatus").textContent = `Thanks for stopping by, ${name}! Your note has been received.`;
+      const note = document.getElementById("visitorNote").value.trim();
+      const subject = encodeURIComponent(`Art Commission Inquiry from ${name}`);
+      const body = encodeURIComponent(`Hi Ella,\n\n${note}\n\nBest,\n${name}`);
+
+      window.location.href = `mailto:gabriellaladenburg@gmail.com?subject=${subject}&body=${body}`;
+      document.getElementById("formStatus").textContent = "Opening your email app to send your message to gabriellaladenburg@gmail.com.";
       e.target.reset();
     });
 

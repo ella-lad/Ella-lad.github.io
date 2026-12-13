@@ -736,7 +736,7 @@
           <button class="filter-btn" data-filter="Body Art">Body Art</button>
           <button class="filter-btn" data-filter="Mixed Media">Mixed Media</button>
         </div>
-        <span class="piece-count" id="pieceCount">9 pieces</span>
+        <span class="piece-count" id="pieceCount">10 pieces</span>
       </div>
 
       <div class="gallery-grid" id="galleryGrid"></div>
@@ -867,10 +867,11 @@
 
   <script>
     /* ============================================================
-       YOUR ARTWORK LIST
-       Upload these exact files into the same folder as index.html.
-       (If you convert the .HEIC files to .jpg with the same name,
-       the gallery will automatically load the .jpg files!)
+       YOUR ARTWORK LIST (10 PIECES)
+       Upload these files into your GitHub repo right next to
+       index.html (or inside an "images" folder).
+       If you convert .HEIC files to .jpg with the same name,
+       the gallery will automatically load the .jpg files!
     ============================================================ */
     const artworks = [
       {
@@ -954,11 +955,22 @@
         year: "2026",
         description: "Stippled sun rays woven through swirling smoke and clouds.",
         imageUrl: "IMG_8265.HEIC"
+      },
+      {
+        id: 10,
+        title: "Crawling Tiger",
+        category: "Body Art",
+        medium: "Freehand jagua gel on skin",
+        year: "2026",
+        description: "Bold freehand roaring tiger drawn in fluid black linework crawling down the forearm.",
+        imageUrl: "IMG_0959-preview.HEIC"
       }
     ];
 
     /* ============================================================
-       SMART IMAGE LOADER (Handles .jpg, .png, AND .HEIC fallback)
+       SMART IMAGE LOADER
+       Checks root folder, images/ folder, upper/lowercase
+       extensions, .jpg conversions, AND .HEIC browser conversion.
     ============================================================ */
     const resolvedImageCache = new Map();
 
@@ -968,20 +980,42 @@
         return;
       }
 
-      if (!/\.heic$/i.test(originalFilename)) {
+      if (originalFilename.startsWith("data:")) {
         imgEl.src = originalFilename;
         return;
       }
 
-      const base = originalFilename.replace(/\.heic$/i, "");
-      const candidates = [
-        `${base}.jpg`,
-        `${base}.JPG`,
-        `${base}.jpeg`,
-        `${base}.JPEG`,
-        originalFilename
-      ];
+      const isHeic = /\.heic$/i.test(originalFilename);
+      const base = originalFilename.replace(/\.[^.]+$/, "");
+      const ext = originalFilename.slice(base.length);
 
+      let candidates = [];
+      if (isHeic) {
+        candidates = [
+          `${base}.jpg`,
+          `${base}.JPG`,
+          `${base}.jpeg`,
+          `${base}.JPEG`,
+          `images/${base}.jpg`,
+          `images/${base}.JPG`,
+          `images/${base}.jpeg`,
+          originalFilename,
+          `${base}.heic`,
+          `images/${originalFilename}`,
+          `images/${base}.heic`
+        ];
+      } else {
+        candidates = [
+          originalFilename,
+          `${base}${ext.toLowerCase()}`,
+          `${base}${ext.toUpperCase()}`,
+          `${base}.jpg`,
+          `images/${originalFilename}`,
+          `images/${base}${ext.toLowerCase()}`
+        ];
+      }
+
+      candidates = [...new Set(candidates)];
       let attempt = 0;
 
       function tryNext() {
@@ -989,7 +1023,14 @@
           imgEl.src = candidates[attempt++];
         } else {
           imgEl.onerror = null;
-          convertHeicFallback(imgEl, originalFilename);
+          if (isHeic) {
+            convertHeicFallback(imgEl, [
+              originalFilename,
+              `${base}.heic`,
+              `images/${originalFilename}`,
+              `images/${base}.heic`
+            ]);
+          }
         }
       }
 
@@ -1004,29 +1045,32 @@
       tryNext();
     }
 
-    async function convertHeicFallback(imgEl, filename) {
+    async function convertHeicFallback(imgEl, pathsToTry) {
       let waits = 0;
-      while (typeof window.heic2any !== "function" && waits < 20) {
+      while (typeof window.heic2any !== "function" && waits < 25) {
         await new Promise((r) => setTimeout(r, 150));
         waits++;
       }
       if (typeof window.heic2any !== "function") return;
 
-      try {
-        const response = await fetch(filename);
-        if (!response.ok) return;
-        const blob = await response.blob();
-        const converted = await window.heic2any({
-          blob,
-          toType: "image/jpeg",
-          quality: 0.85
-        });
-        const finalBlob = Array.isArray(converted) ? converted[0] : converted;
-        const objectUrl = URL.createObjectURL(finalBlob);
-        resolvedImageCache.set(filename, objectUrl);
-        imgEl.src = objectUrl;
-      } catch (err) {
-        console.warn("Could not decode HEIC file:", filename, err);
+      for (const path of [...new Set(pathsToTry)]) {
+        try {
+          const response = await fetch(path);
+          if (!response.ok) continue;
+          const blob = await response.blob();
+          const converted = await window.heic2any({
+            blob,
+            toType: "image/jpeg",
+            quality: 0.85
+          });
+          const finalBlob = Array.isArray(converted) ? converted[0] : converted;
+          const objectUrl = URL.createObjectURL(finalBlob);
+          resolvedImageCache.set(pathsToTry[0], objectUrl);
+          imgEl.src = objectUrl;
+          return;
+        } catch (err) {
+          // Try next path
+        }
       }
     }
 

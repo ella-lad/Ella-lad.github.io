@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Warm Studio — Art Portfolio</title>
 
-  <!-- Cozy Serif & Clean Sans Fonts -->
+  <!-- Preconnect for faster font & HEIC decoder loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Automatic browser fallback for .HEIC photos -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+  <!-- Browser fallback decoder for .HEIC files -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" async></script>
 
   <style>
     /* =========================================
@@ -29,6 +30,8 @@
       --accent-soft: #E8D5C4;
       --sage: #6A7D65;
       --border: #E2D5C3;
+      --shimmer-a: #EFE6D8;
+      --shimmer-b: #F8F2E8;
       --shadow: 0 10px 28px rgba(64, 46, 30, 0.08);
       --shadow-hover: 0 16px 36px rgba(64, 46, 30, 0.14);
       --overlay: rgba(34, 26, 20, 0.88);
@@ -45,6 +48,8 @@
       --accent-soft: #3D2E25;
       --sage: #8FA689;
       --border: #3B322B;
+      --shimmer-a: #29221D;
+      --shimmer-b: #352C26;
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
       --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.5);
       --overlay: rgba(12, 10, 8, 0.94);
@@ -306,7 +311,7 @@
 
     .art-frame {
       width: 100%;
-      min-height: 180px;
+      min-height: 200px;
       border-radius: 5px;
       overflow: hidden;
       background: var(--surface);
@@ -314,11 +319,27 @@
       display: block;
     }
 
+    .art-frame.loading {
+      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .art-frame img {
       width: 100%;
       height: auto;
       display: block;
-      transition: transform 0.45s ease;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.45s ease;
+    }
+
+    .art-frame img.loaded {
+      opacity: 1;
     }
 
     /* Cleanly trims the iPhone status/home bars on the henna screenshot */
@@ -328,7 +349,7 @@
       object-position: center 46%;
     }
 
-    .art-card:hover .art-frame img {
+    .art-card:hover .art-frame img.loaded {
       transform: scale(1.025);
     }
 
@@ -360,22 +381,6 @@
       border: 1px solid var(--border);
       color: var(--muted);
       white-space: nowrap;
-    }
-
-    .remove-btn {
-      position: absolute;
-      top: 22px;
-      right: 22px;
-      background: rgba(34, 26, 20, 0.8);
-      color: #FFFDF8;
-      font-size: 0.75rem;
-      padding: 0.28rem 0.65rem;
-      border-radius: 999px;
-      z-index: 2;
-    }
-
-    .remove-btn:hover {
-      background: #A93E2B;
     }
 
     /* =========================================
@@ -620,59 +625,6 @@
     .nav-prev { left: 0.9rem; }
     .nav-next { right: 0.9rem; }
 
-    /* =========================================
-       PREVIEW UPLOAD MODAL
-    ========================================= */
-    .upload-dialog {
-      width: min(480px, 94vw);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.75rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-    }
-
-    .upload-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 1.75rem 1rem;
-      text-align: center;
-      background: var(--bg);
-      color: var(--muted);
-      margin-bottom: 1rem;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    .dropzone.dragover {
-      border-color: var(--accent);
-    }
-
-    .upload-fields {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .upload-fields input,
-    .upload-fields select,
-    .upload-fields textarea {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-    }
-
     @media (max-width: 820px) {
       .two-col,
       .lightbox-shell {
@@ -708,9 +660,6 @@
         <button class="btn btn-outline" id="themeToggle" type="button" aria-label="Switch theme">
           🌙 Candlelight
         </button>
-        <button class="btn btn-accent" id="openUploadBtn" type="button">
-          + Preview Art
-        </button>
       </div>
     </div>
   </header>
@@ -722,7 +671,7 @@
       <span class="eyebrow">Personal Art Archive</span>
       <h1>Sketchbooks, bold ink, and <em>things made by hand.</em></h1>
       <p>
-        A cozy corner of the internet to gather my drawings, murals, henna designs, and studio experiments—just to share and enjoy, with nothing for sale.
+        Just a cozy spot to keep my drawings, paintings, henna, and random art projects in one place—nothing for sale, just sharing what I make.
       </p>
     </section>
 
@@ -746,25 +695,25 @@
     <section id="about" class="section">
       <div class="two-col">
         <div>
-          <span class="eyebrow">About the Artist</span>
+          <span class="eyebrow">About</span>
           <h2>A sketchbook brought to the web.</h2>
           <!-- EDIT: Replace this bio with your own story -->
           <p>
-            Hi! I love working across whatever surface is in front of me—from detailed graphite and ink portraits in a sketchbook to painted murals, graduation caps, henna, and spontaneous whiteboard sketches.
+            I like making art on pretty much anything—sketchbooks, canvas, whiteboards, skin, even asphalt. Most of these started just for fun, for a class, or as gifts.
           </p>
           <p>
-            This site is purely a personal gallery and creative archive—built as a warm space to collect and share pieces over time.
+            This site is just a simple, cozy place to keep my favorite pieces together as I make more.
           </p>
         </div>
 
         <div class="studio-card">
-          <h3>Mediums Explored</h3>
+          <h3>Mediums I Use</h3>
           <div class="pill-list">
             <span class="pill">Graphite &amp; Charcoal</span>
             <span class="pill">Pen &amp; Ink</span>
             <span class="pill">Acrylic &amp; Mural Paint</span>
             <span class="pill">Henna &amp; Body Art</span>
-            <span class="pill">Dry-Erase Sketching</span>
+            <span class="pill">Dry-Erase Marker</span>
             <span class="pill">Mixed Media</span>
           </div>
         </div>
@@ -778,7 +727,7 @@
           <span class="eyebrow">Guestbook</span>
           <h2>Say hello.</h2>
           <p>
-            Have a favorite piece, want to talk about art, or just stopping by? Leave a friendly note in the studio guestbook below.
+            Have a favorite piece or just stopping by? Leave a quick note below.
           </p>
         </div>
 
@@ -790,7 +739,7 @@
             </div>
             <div>
               <label for="visitorNote">Your Note</label>
-              <textarea id="visitorNote" rows="3" placeholder="Loved the detail on the grizzly bear and Doberman drawings..." required></textarea>
+              <textarea id="visitorNote" rows="3" placeholder="Loved the grizzly bear drawing..." required></textarea>
             </div>
             <button type="submit" class="btn btn-accent" style="align-self: flex-start;">Leave a Note</button>
             <p class="form-status" id="formStatus" role="status"></p>
@@ -833,63 +782,27 @@
     </div>
   </div>
 
-  <!-- ================= UPLOAD PREVIEW MODAL ================= -->
-  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-label="Preview your own art">
-    <div class="upload-dialog">
-      <div class="upload-header">
-        <h3 class="serif" style="font-size: 1.7rem;">Preview Your Art</h3>
-        <button class="icon-pill" id="closeUploadBtn" type="button">&times;</button>
-      </div>
-
-      <p class="art-sub" style="margin-bottom: 1rem;">
-        Test how another image looks in the gallery right now before uploading it to GitHub.
-      </p>
-
-      <div class="dropzone" id="dropzone">
-        <p id="dropzoneText">Drop an image here or click to choose a file</p>
-        <input type="file" id="fileInput" accept="image/*" hidden />
-      </div>
-
-      <form class="upload-fields" id="uploadForm">
-        <input type="text" id="artTitleInput" placeholder="Artwork Title" required />
-        <select id="artCategoryInput">
-          <option value="Drawings">Drawings</option>
-          <option value="Paintings">Paintings</option>
-          <option value="Body Art">Body Art</option>
-          <option value="Mixed Media">Mixed Media</option>
-        </select>
-        <input type="text" id="artMediumInput" placeholder="Medium (e.g., Graphite, Acrylic, Ink)" />
-        <textarea id="artDescInput" rows="2" placeholder="Short note about this piece..."></textarea>
-        <button type="submit" class="btn btn-accent">Add to Gallery</button>
-      </form>
-    </div>
-  </div>
-
   <script>
     /* ============================================================
        YOUR ARTWORK LIST (10 PIECES)
-       Upload these files into your GitHub repo right next to
-       index.html (or inside an "images" folder).
-       If you convert .HEIC files to .jpg with the same name,
-       the gallery will automatically load the .jpg files!
     ============================================================ */
     const artworks = [
       {
         id: 1,
-        title: "Anatomical Heart Study",
+        title: "Anatomical Heart",
         category: "Drawings",
-        medium: "Graphite pencil in sketchbook",
+        medium: "Pencil in sketchbook",
         year: "2026",
-        description: "Shaded anatomical cross-section of the human heart with hand-labeled chambers and vessels.",
+        description: "A labeled heart sketch I drew in my notebook.",
         imageUrl: "5E5165BC-202E-42FE-9B35-A73CE1DD57DA.HEIC"
       },
       {
         id: 2,
         title: "Sun & Moon Henna",
         category: "Body Art",
-        medium: "Natural henna on skin",
+        medium: "Henna",
         year: "2026",
-        description: "Freehand celestial sun-and-moon hand design accented with floral wristwork and delicate finger motifs.",
+        description: "Freehand sun and moon henna I did on my hand.",
         imageUrl: "100AD73D-3C48-4917-BF51-305BA2FF1F25.PNG",
         cropScreenshot: true
       },
@@ -897,181 +810,229 @@
         id: 3,
         title: "MF DOOM Mask",
         category: "Drawings",
-        medium: "Graphite & charcoal in sketchbook",
+        medium: "Graphite & charcoal",
         year: "2026",
-        description: "High-contrast metallic shading study of the iconic mask.",
+        description: "Pencil drawing of the MF DOOM mask.",
         imageUrl: "F0763DD1-944A-4D5E-AB3F-01A746D55470.HEIC"
       },
       {
         id: 4,
         title: "Doberman Portrait",
         category: "Drawings",
-        medium: "Pen and ink on paper",
+        medium: "Pen & ink",
         year: "2026",
-        description: "Framed black-and-white ink portrait focusing on fur texture, fine hatching, and warm expression.",
+        description: "Black and white ink drawing of a Doberman.",
         imageUrl: "IMG_0673.HEIC"
       },
       {
         id: 5,
         title: "Starry Night Grad Cap",
         category: "Paintings",
-        medium: "Acrylic paint & sunflowers",
+        medium: "Acrylic paint",
         year: "2026",
-        description: "Hand-painted Starry Night graduation cap framed with bright sunflowers.",
+        description: "Starry Night painted on a grad cap with sunflowers.",
         imageUrl: "IMG_0986.JPEG"
       },
       {
         id: 6,
         title: "Whiteboard Betta Fish",
         category: "Mixed Media",
-        medium: "Dry-erase marker on whiteboard",
+        medium: "Dry-erase marker",
         year: "2026",
-        description: "Detailed ink-style betta fish sketched freehand onto a dorm door whiteboard.",
+        description: "A betta fish I doodled on the dorm whiteboard.",
         imageUrl: "IMG_2607.HEIC"
       },
       {
         id: 7,
         title: "Roaring Grizzly",
         category: "Drawings",
-        medium: "Graphite pencil in sketchbook",
+        medium: "Pencil in sketchbook",
         year: "2026",
-        description: "Expressive wildlife portrait layering fine graphite strokes to build thick fur texture.",
+        description: "Pencil drawing of a roaring grizzly bear.",
         imageUrl: "IMG_3278.HEIC"
       },
       {
         id: 8,
-        title: "Sublime Sun Mural",
+        title: "Sublime Sun Spot",
         category: "Paintings",
         medium: "Exterior paint on asphalt",
         year: "2026",
-        description: "Bold sun mural painted in warm ochre, terracotta, and sky blue across a parking spot.",
+        description: "Sublime sun I painted for a parking spot.",
         imageUrl: "IMG_7164.HEIC"
       },
       {
         id: 9,
-        title: "Celestial Sun & Clouds",
+        title: "Sun & Clouds",
         category: "Body Art",
-        medium: "Black-and-grey stipple art",
+        medium: "Black & grey stipple",
         year: "2026",
-        description: "Stippled sun rays woven through swirling smoke and clouds.",
+        description: "Black and grey sun and clouds piece.",
         imageUrl: "IMG_8265.HEIC"
       },
       {
         id: 10,
         title: "Crawling Tiger",
         category: "Body Art",
-        medium: "Freehand jagua gel on skin",
+        medium: "Freehand jagua gel",
         year: "2026",
-        description: "Bold freehand roaring tiger drawn in fluid black linework crawling down the forearm.",
+        description: "Freehand crawling tiger done on the forearm.",
         imageUrl: "IMG_0959-preview.HEIC"
       }
     ];
 
     /* ============================================================
-       SMART IMAGE LOADER
-       Checks root folder, images/ folder, upper/lowercase
-       extensions, .jpg conversions, AND .HEIC browser conversion.
+       FAST PARALLEL IMAGE LOADER & CACHE
+       - Starts loading every image immediately in parallel.
+       - Uses fast parallel HEAD checks (1 round-trip) instead of
+         slow one-by-one retries.
+       - Caches resolved URLs so filters & lightbox open instantly.
     ============================================================ */
-    const resolvedImageCache = new Map();
+    const imagePromiseCache = new Map();
 
-    function applySmartImage(imgEl, originalFilename) {
-      if (resolvedImageCache.has(originalFilename)) {
-        imgEl.src = resolvedImageCache.get(originalFilename);
-        return;
+    function testNativeImage(url) {
+      return new Promise((resolve) => {
+        const probe = new Image();
+        probe.onload = () => resolve(probe.naturalWidth > 0 ? url : null);
+        probe.onerror = () => resolve(null);
+        probe.src = url;
+      });
+    }
+
+    async function findFirstExistingPath(paths) {
+      const unique = [...new Set(paths)];
+      const checks = await Promise.all(
+        unique.map(async (path) => {
+          try {
+            const res = await fetch(path, { method: "HEAD" });
+            return res.ok ? path : null;
+          } catch {
+            return null;
+          }
+        })
+      );
+      return checks.find(Boolean) || null;
+    }
+
+    async function waitForHeicDecoder() {
+      let tries = 0;
+      while (typeof window.heic2any !== "function" && tries < 40) {
+        await new Promise((r) => setTimeout(r, 100));
+        tries++;
+      }
+      return typeof window.heic2any === "function";
+    }
+
+    function resolveImageUrl(filename) {
+      if (imagePromiseCache.has(filename)) {
+        return imagePromiseCache.get(filename);
       }
 
-      if (originalFilename.startsWith("data:")) {
-        imgEl.src = originalFilename;
-        return;
-      }
+      const task = (async () => {
+        const isHeic = /\.heic$/i.test(filename);
+        const base = filename.replace(/\.[^.]+$/, "");
+        const ext = filename.slice(base.length);
+        const isLocalFile = window.location.protocol === "file:";
 
-      const isHeic = /\.heic$/i.test(originalFilename);
-      const base = originalFilename.replace(/\.[^.]+$/, "");
-      const ext = originalFilename.slice(base.length);
+        // Fast path for PNG / JPEG / JPG
+        if (!isHeic) {
+          const direct = await testNativeImage(filename);
+          if (direct) return direct;
 
-      let candidates = [];
-      if (isHeic) {
-        candidates = [
+          const fallbacks = [
+            `${base}${ext.toLowerCase()}`,
+            `${base}${ext.toUpperCase()}`,
+            `${base}.jpg`,
+            `images/${filename}`,
+            `images/${base}${ext.toLowerCase()}`
+          ];
+
+          if (!isLocalFile) {
+            const found = await findFirstExistingPath(fallbacks);
+            if (found) return found;
+          } else {
+            for (const f of fallbacks) {
+              const ok = await testNativeImage(f);
+              if (ok) return ok;
+            }
+          }
+          return filename;
+        }
+
+        // Fast path for HEIC: prefer any converted .jpg/.webp first (1 parallel check)
+        const fastWebFormats = [
           `${base}.jpg`,
           `${base}.JPG`,
           `${base}.jpeg`,
           `${base}.JPEG`,
+          `${base}.webp`,
           `images/${base}.jpg`,
           `images/${base}.JPG`,
-          `images/${base}.jpeg`,
-          originalFilename,
+          `images/${base}.jpeg`
+        ];
+
+        const heicFormats = [
+          filename,
           `${base}.heic`,
-          `images/${originalFilename}`,
+          `images/${filename}`,
           `images/${base}.heic`
         ];
-      } else {
-        candidates = [
-          originalFilename,
-          `${base}${ext.toLowerCase()}`,
-          `${base}${ext.toUpperCase()}`,
-          `${base}.jpg`,
-          `images/${originalFilename}`,
-          `images/${base}${ext.toLowerCase()}`
-        ];
-      }
 
-      candidates = [...new Set(candidates)];
-      let attempt = 0;
-
-      function tryNext() {
-        if (attempt < candidates.length) {
-          imgEl.src = candidates[attempt++];
-        } else {
-          imgEl.onerror = null;
-          if (isHeic) {
-            convertHeicFallback(imgEl, [
-              originalFilename,
-              `${base}.heic`,
-              `images/${originalFilename}`,
-              `images/${base}.heic`
-            ]);
+        if (isLocalFile) {
+          for (const candidate of [...fastWebFormats, ...heicFormats]) {
+            const ok = await testNativeImage(candidate);
+            if (ok) return ok;
           }
+          return filename;
         }
-      }
 
-      imgEl.onload = () => {
-        resolvedImageCache.set(originalFilename, imgEl.src);
-      };
+        const [webMatch, heicMatch] = await Promise.all([
+          findFirstExistingPath(fastWebFormats),
+          findFirstExistingPath(heicFormats)
+        ]);
 
-      imgEl.onerror = () => {
-        tryNext();
-      };
+        if (webMatch) return webMatch;
+        if (!heicMatch) return filename;
 
-      tryNext();
-    }
+        // Safari can display HEIC natively with zero conversion delay
+        const nativeHeic = await testNativeImage(heicMatch);
+        if (nativeHeic) return nativeHeic;
 
-    async function convertHeicFallback(imgEl, pathsToTry) {
-      let waits = 0;
-      while (typeof window.heic2any !== "function" && waits < 25) {
-        await new Promise((r) => setTimeout(r, 150));
-        waits++;
-      }
-      if (typeof window.heic2any !== "function") return;
+        // Chrome / Firefox / Edge: decode HEIC in browser
+        const ready = await waitForHeicDecoder();
+        if (!ready) return heicMatch;
 
-      for (const path of [...new Set(pathsToTry)]) {
         try {
-          const response = await fetch(path);
-          if (!response.ok) continue;
+          const response = await fetch(heicMatch);
+          if (!response.ok) return heicMatch;
           const blob = await response.blob();
           const converted = await window.heic2any({
             blob,
             toType: "image/jpeg",
-            quality: 0.85
+            quality: 0.78
           });
           const finalBlob = Array.isArray(converted) ? converted[0] : converted;
-          const objectUrl = URL.createObjectURL(finalBlob);
-          resolvedImageCache.set(pathsToTry[0], objectUrl);
-          imgEl.src = objectUrl;
-          return;
-        } catch (err) {
-          // Try next path
+          return URL.createObjectURL(finalBlob);
+        } catch {
+          return heicMatch;
         }
-      }
+      })();
+
+      imagePromiseCache.set(filename, task);
+      return task;
+    }
+
+    function loadIntoImageElement(imgEl, frameEl, filename) {
+      resolveImageUrl(filename).then((src) => {
+        imgEl.onload = () => {
+          imgEl.classList.add("loaded");
+          if (frameEl) frameEl.classList.remove("loading");
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add("loaded");
+          if (frameEl) frameEl.classList.remove("loading");
+        };
+        imgEl.src = src;
+      });
     }
 
     /* ============================================================
@@ -1079,7 +1040,6 @@
     ============================================================ */
     let activeFilter = "All";
     let currentLightboxIndex = 0;
-    let uploadedDataUrl = "";
 
     const galleryGrid = document.getElementById("galleryGrid");
     const pieceCount = document.getElementById("pieceCount");
@@ -1092,11 +1052,6 @@
     const lightboxDetails = document.getElementById("lightboxDetails");
     const lightboxDesc = document.getElementById("lightboxDesc");
     const wallViewBtn = document.getElementById("wallViewBtn");
-
-    const uploadModal = document.getElementById("uploadModal");
-    const dropzone = document.getElementById("dropzone");
-    const dropzoneText = document.getElementById("dropzoneText");
-    const fileInput = document.getElementById("fileInput");
 
     /* ============================================================
        RENDER GALLERY
@@ -1116,14 +1071,15 @@
         card.className = "art-card";
         card.tabIndex = 0;
 
-        const removeHtml = art.isLocalPreview
-          ? `<button class="remove-btn" type="button" data-id="${art.id}">Remove</button>`
-          : "";
-
         card.innerHTML = `
-          ${removeHtml}
-          <div class="art-frame">
-            <img alt="${art.title}" loading="lazy" class="${art.cropScreenshot ? "crop-screenshot" : ""}" />
+          <div class="art-frame loading">
+            <img
+              alt="${art.title}"
+              loading="eager"
+              decoding="async"
+              fetchpriority="${index < 4 ? "high" : "auto"}"
+              class="${art.cropScreenshot ? "crop-screenshot" : ""}"
+            />
           </div>
           <div class="art-meta">
             <div>
@@ -1134,18 +1090,11 @@
           </div>
         `;
 
+        const frameEl = card.querySelector(".art-frame");
         const imgEl = card.querySelector("img");
-        applySmartImage(imgEl, art.imageUrl);
+        loadIntoImageElement(imgEl, frameEl, art.imageUrl);
 
-        card.addEventListener("click", (e) => {
-          if (e.target.classList.contains("remove-btn")) {
-            e.stopPropagation();
-            removeArtwork(art.id);
-            return;
-          }
-          openLightbox(index);
-        });
-
+        card.addEventListener("click", () => openLightbox(index));
         card.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -1155,14 +1104,6 @@
 
         galleryGrid.appendChild(card);
       });
-    }
-
-    function removeArtwork(id) {
-      const idx = artworks.findIndex((item) => item.id === id);
-      if (idx !== -1) {
-        artworks.splice(idx, 1);
-        renderGallery();
-      }
     }
 
     /* ============================================================
@@ -1202,12 +1143,14 @@
       lightboxArtwork.innerHTML = "";
       const imgEl = document.createElement("img");
       imgEl.alt = art.title;
-      applySmartImage(imgEl, art.imageUrl);
+      resolveImageUrl(art.imageUrl).then((src) => {
+        imgEl.src = src;
+      });
       lightboxArtwork.appendChild(imgEl);
 
       lightboxTitle.textContent = art.title;
       lightboxDetails.textContent = `${art.medium} • ${art.year} • ${art.category}`;
-      lightboxDesc.textContent = art.description || "Personal studio piece.";
+      lightboxDesc.textContent = art.description;
     }
 
     function stepLightbox(direction) {
@@ -1248,71 +1191,6 @@
     });
 
     /* ============================================================
-       PREVIEW YOUR ART UPLOADER
-    ============================================================ */
-    document.getElementById("openUploadBtn").addEventListener("click", () => {
-      uploadModal.classList.add("open");
-    });
-
-    function closeUploadModal() {
-      uploadModal.classList.remove("open");
-    }
-
-    document.getElementById("closeUploadBtn").addEventListener("click", closeUploadModal);
-    uploadModal.addEventListener("click", (e) => {
-      if (e.target === uploadModal) closeUploadModal();
-    });
-
-    dropzone.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      handleImageFile(e.dataTransfer.files[0]);
-    });
-
-    fileInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
-
-    function handleImageFile(file) {
-      if (!file || !file.type.startsWith("image/")) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedDataUrl = reader.result;
-        dropzoneText.textContent = `Selected: ${file.name}`;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById("uploadForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!uploadedDataUrl) {
-        dropzoneText.textContent = "Please choose an image file first.";
-        return;
-      }
-
-      artworks.unshift({
-        id: Date.now(),
-        title: document.getElementById("artTitleInput").value.trim(),
-        category: document.getElementById("artCategoryInput").value,
-        medium: document.getElementById("artMediumInput").value.trim() || "Personal piece",
-        year: new Date().getFullYear().toString(),
-        description: document.getElementById("artDescInput").value.trim() || "Added via local preview.",
-        imageUrl: uploadedDataUrl,
-        isLocalPreview: true
-      });
-
-      uploadedDataUrl = "";
-      dropzoneText.textContent = "Drop an image here or click to choose a file";
-      e.target.reset();
-      closeUploadModal();
-      renderGallery();
-    });
-
-    /* ============================================================
        GUESTBOOK FORM
     ============================================================ */
     document.getElementById("guestbookForm").addEventListener("submit", (e) => {
@@ -1322,7 +1200,8 @@
       e.target.reset();
     });
 
-    // Initial render
+    // Kick off all image loads immediately & render gallery
+    artworks.forEach((art) => resolveImageUrl(art.imageUrl));
     renderGallery();
   </script>
 </body>
